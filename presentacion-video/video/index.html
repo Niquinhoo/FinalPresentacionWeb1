@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=1920, height=1080">
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:Grotesk;src:url(assets/grotesk.woff2);font-weight:300 700}
+@font-face{font-family:Mono;src:url(assets/mono.woff2);font-weight:100 800}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;background:#0b0f0d;color:#eef5f0;font-family:Grotesk}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;width:10240px;height:4800px}
+section{position:absolute;width:1920px;height:1080px;padding:80px 100px;background:#121915;border:3px solid #24332b;border-radius:28px;overflow:hidden}
+.chapter{color:#4ade80;font-size:32px;font-weight:600}
+h1{font-size:76px;line-height:1.1;margin:8px 0 12px}
+.concept{font-size:40px;color:#a9bbb0}
+.body{margin-top:56px}
+ul{list-style:none;display:flex;flex-direction:column;gap:24px}
+li{background:#1a251f;border-radius:12px;padding:26px 30px;border-left:6px solid #4ade80}
+li strong{display:block;font-size:40px;margin-bottom:6px}
+li span{display:block;font-size:32px;color:#bccbc1;line-height:1.35}
+.split{display:grid;grid-template-columns:1110px 1fr;gap:40px;align-items:start}
+.cards ul{display:grid;grid-template-columns:1fr 1fr}
+.flow ul{flex-direction:row;margin-top:120px}
+.flow li{flex:1;min-height:300px;border-left:0;border-top:8px solid #facc15}
+.code{background:#080b09;border:2px solid #2c3d33;border-radius:12px;overflow:hidden}
+figcaption{font:26px Mono;color:#facc15;padding:20px 28px;border-bottom:2px solid #2c3d33}
+pre{font-family:Mono;font-variant-ligatures:none;line-height:1.5;padding:26px 28px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cover{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px}
+.cover img{width:820px}
+.cover p{font-size:52px}
+</style></head><body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-start="0" data-duration="82.7">
+<div id="world">
+<section id="inicio" style="left:0px;top:0px"><div class="cover"><img src="assets/logo.png" alt="Pediloo"><p>React representa. Express valida. SQLite persiste.</p></div></section>
+<section id="problema" style="left:2080px;top:0px"><header><p class="chapter">Contexto</p><h1>Qué problema resuelve</h1><p class="concept">Un e-commerce gastronómico con tienda y panel de administración.</p></header><div class="body cards"><ul><li class="p0"><strong>Tienda</strong><span>Catálogo, búsqueda, carrito y compra</span></li><li class="p1"><strong>Administración</strong><span>Productos, categorías, pedidos, usuarios y finanzas</span></li><li class="p2"><strong>Dos proyectos</strong><span>reactfinal y Web-1</span></li></ul></div></section>
+<section id="arquitectura" style="left:4160px;top:0px"><header><p class="chapter">Arquitectura</p><h1>El recorrido de un dato</h1><p class="concept">Se comunican solo por HTTP.</p></header><div class="body flow"><ul><li class="p0"><strong>React</strong><span>pantalla y estado</span></li><li class="p1"><strong>HTTP + JSON</strong><span>con cookie</span></li><li class="p2"><strong>Express</strong><span>router y controller</span></li><li class="p3"><strong>Services</strong><span>reglas y SQL</span></li><li class="p4"><strong>SQLite</strong><span>persistencia</span></li></ul></div></section>
+<section id="t1" style="left:6240px;top:0px"><header><p class="chapter">T1 · React</p><h1>Un punto de montaje</h1><p class="concept">UI declarativa: describo la pantalla para cada estado.</p></header><div class="body split"><figure class="code"><figcaption>src/main.tsx:6-10</figcaption><pre style="font-size:33px">
+createRoot(document.getElementById('root')!).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;,</pre></figure><ul><li class="p0"><strong>createRoot</strong><span>Monta el árbol en #root</span></li><li class="p1"><strong>StrictMode</strong><span>Detecta efectos impuros en desarrollo</span></li><li class="p2"><strong>Vite</strong><span>Sirve en desarrollo y genera el build</span></li></ul></div></section>
+<section id="t2" style="left:8320px;top:0px"><header><p class="chapter">T2 · Componentes</p><h1>Props entran, JSX sale</h1><p class="concept">Composición y Atomic Design.</p></header><div class="body split"><figure class="code"><figcaption>src/components/atoms/Card/Card.tsx:22-29</figcaption><pre style="font-size:34px">export default function Card({
+  variant = 'outlined',
+  noPadding = false,
+  interactive = false,
+  className,
+  children,
+  ...rest
+}: CardProps) {</pre></figure><ul><li class="p0"><strong>Props con valor por defecto</strong><span>variant = 'outlined'</span></li><li class="p1"><strong>children</strong><span>El padre decide el contenido</span></li><li class="p2"><strong>Atomic Design</strong><span>atoms, molecules, organisms, pages</span></li></ul></div></section>
+<section id="t3" style="left:8320px;top:1240px"><header><p class="chapter">T3 · Estado</p><h1>Estado mínimo, resto derivado</h1><p class="concept">Un evento cambia estado; React vuelve a renderizar.</p></header><div class="body split"><figure class="code"><figcaption>src/pages/Products/ProductsList/ProductsList.tsx:152-162</figcaption><pre style="font-size:28px">const filteredProducts = products.filter(product =&gt; {
+  if (filterType === 'low-stock' &amp;&amp; product.stock &gt; 12) {
+    return false;
+  }
+  const term = searchTerm.toLowerCase();
+  return (
+    product.title.toLowerCase().includes(term) ||
+    product.category.toLowerCase().includes(term) ||
+    product.id.toString().includes(term)
+  );
+});</pre></figure><ul><li class="p0"><strong>searchTerm es estado</strong><span>Lo cambia onChange</span></li><li class="p1"><strong>La lista filtrada no</strong><span>Se calcula en cada render</span></li><li class="p2"><strong>key={product.id}</strong><span>Identidad estable en la lista</span></li></ul></div></section>
+<section id="t4" style="left:6240px;top:1240px"><header><p class="chapter">T4 · Estilos</p><h1>CSS con tokens</h1><p class="concept">CSS nativo, un archivo por componente.</p></header><div class="body split"><figure class="code"><figcaption>src/index.css:12-19</figcaption><pre style="font-size:30px">/* --- MD3 Core Colors (Google Light Tonal Palette) --- */
+--md-sys-color-primary: #0b57d0;
+--md-sys-color-on-primary: #ffffff;
+--md-sys-color-primary-container: #d3e3fd;
+--md-sys-color-on-primary-container: #041e49;
+
+--md-sys-color-secondary: #00639b;
+--md-sys-color-on-secondary: #ffffff;</pre></figure><ul><li class="p0"><strong>Variables</strong><span>Un solo lugar para los colores</span></li><li class="p1"><strong>Flexbox, Grid, media queries</strong><span>Layout adaptable</span></li><li class="p2"><strong>Sin Modules ni Sass</strong><span>Los .css siguen siendo globales</span></li></ul></div></section>
+<section id="t5a" style="left:4160px;top:1240px"><header><p class="chapter">T5 · useEffect</p><h1>Buscar sin saturar la API</h1><p class="concept">Efecto, dependencia y limpieza en un solo lugar.</p></header><div class="body split"><figure class="code"><figcaption>src/App.tsx:205-221</figcaption><pre style="font-size:22px">useEffect(() =&gt; {
+  if (!trimmedQuery) return;
+
+  const timer = setTimeout(async () =&gt; {
+    try {
+      const data = await apiFetch&lt;Product[]&gt;(`/products?q=${encodeURIComponent(trimmedQuery)}`);
+      setSearchResults(data.slice(0, 5));
+    } catch (error) {
+      console.error('Error al buscar productos:', error);
+      setSearchResults([]);
+    } finally {
+      setSearchLoading(false);
+    }
+  }, 1000);
+
+  return () =&gt; clearTimeout(timer);
+}, [trimmedQuery]);</pre></figure><ul><li class="p0"><strong>[trimmedQuery]</strong><span>Corre cuando cambia la búsqueda</span></li><li class="p1"><strong>setTimeout</strong><span>Espera un segundo</span></li><li class="p2"><strong>clearTimeout</strong><span>Cancela la espera anterior</span></li></ul></div></section>
+<section id="t5b" style="left:2080px;top:1240px"><header><p class="chapter">T5 · Hooks</p><h1>Compartir sin prop drilling</h1><p class="concept">useCallback, Promise.all y Context.</p></header><div class="body split"><figure class="code"><figcaption>src/App.tsx:141-148</figcaption><pre style="font-size:34px">const refresh = useCallback(async () =&gt; {
+  const [nextCart, nextUser] = await Promise.all([
+    apiFetch&lt;CartDetail&gt;('/cart'),
+    apiFetch&lt;User | null&gt;('/auth/me'),
+  ]);
+  setCart(nextCart);
+  setUser(nextUser);
+}, []);</pre></figure><ul><li class="p0"><strong>useContext</strong><span>Carrito y usuario para todo el árbol</span></li><li class="p1"><strong>useRef y useMemo</strong><span>Recordar sin renderizar; cachear cálculos</span></li><li class="p2"><strong>useReducer</strong><span>No se usa</span></li></ul></div></section>
+<section id="t7" style="left:0px;top:1240px"><header><p class="chapter">T7 · Routing</p><h1>La URL elige la vista</h1><p class="concept">BrowserRouter, Routes y Route.</p></header><div class="body split"><figure class="code"><figcaption>src/App.tsx:1902-1917</figcaption><pre style="font-size:23px">&lt;Routes&gt;
+  &lt;Route path="/" element={&lt;Navigate to="dashboard" replace /&gt;} /&gt;
+  &lt;Route path="dashboard" element={&lt;Home /&gt;} /&gt;
+  &lt;Route path="products" element={&lt;ProductsList /&gt;} /&gt;
+  &lt;Route path="products/new" element={&lt;ProductView /&gt;} /&gt;
+  &lt;Route path="products/:id" element={&lt;ProductView /&gt;} /&gt;
+  &lt;Route path="categories" element={&lt;CategoriesList /&gt;} /&gt;
+  &lt;Route path="categories/new" element={&lt;CategoryView /&gt;} /&gt;
+  &lt;Route path="categories/:id" element={&lt;CategoryView /&gt;} /&gt;
+  &lt;Route path="orders" element={&lt;OrdersKanban /&gt;} /&gt;
+  &lt;Route path="finances" element={&lt;Finances /&gt;} /&gt;
+  &lt;Route path="users" element={&lt;UsersList /&gt;} /&gt;
+  &lt;Route path="users/new" element={&lt;UserView /&gt;} /&gt;
+  &lt;Route path="users/:id" element={&lt;UserView /&gt;} /&gt;
+  &lt;Route path="profile" element={&lt;Profile /&gt;} /&gt;
+  &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;</pre></figure><ul><li class="p0"><strong>products/:id</strong><span>useParams lee el id</span></li><li class="p1"><strong>path="*"</strong><span>Página no encontrada</span></li><li class="p2"><strong>Sin Outlet ni guard</strong><span>Dos layouts con rutas anidadas</span></li></ul></div></section>
+<section id="t6" style="left:0px;top:2480px"><header><p class="chapter">T6 · Peticiones</p><h1>Un solo helper HTTP</h1><p class="concept">apiFetch transforma una intención en una request.</p></header><div class="body split"><figure class="code"><figcaption>src/utils/api.ts:45-60</figcaption><pre style="font-size:23px">const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  ...options,
+  headers,
+  credentials: 'include',
+});
+const text = await response.text();
+const data = text ? JSON.parse(text) as unknown : null;
+
+if (!response.ok) {
+  const message = data &amp;&amp; typeof data === 'object' &amp;&amp; 'error' in data
+    ? String((data as { error: unknown }).error)
+    : `Error HTTP ${response.status}`;
+  throw new Error(message);
+}
+
+return resolveAssetUrl(data) as T;</pre></figure><ul><li class="p0"><strong>credentials: 'include'</strong><span>La cookie viaja</span></li><li class="p1"><strong>response.ok</strong><span>fetch no falla ante un 404</span></li><li class="p2"><strong>URL base</strong><span>localhost en desarrollo, /api en producción</span></li></ul></div></section>
+<section id="rest" style="left:2080px;top:2480px"><header><p class="chapter">API REST</p><h1>Método y URI son el contrato</h1><p class="concept">Router, controller, service.</p></header><div class="body split"><figure class="code"><figcaption>routes/api.router.js:16-20</figcaption><pre style="font-size:28px">router.get('/products', productsApiController.getAll);
+router.get('/products/:id', productsApiController.getById);
+router.post('/products', productsApiController.create);
+router.put('/products/:id', productsApiController.update);
+router.delete('/products/:id', productsApiController.remove);</pre></figure><ul><li class="p0"><strong>Verbos</strong><span>GET, POST, PUT, DELETE</span></li><li class="p1"><strong>Status</strong><span>200, 201, 400, 401, 404, 409</span></li><li class="p2"><strong>Doble validación</strong><span>Frontend ayuda, backend protege</span></li></ul></div></section>
+<section id="compra" style="left:4160px;top:2480px"><header><p class="chapter">Compra</p><h1>Todo o nada</h1><p class="concept">Transacción con descuento de stock condicionado.</p></header><div class="body split"><figure class="code"><figcaption>services/ordersService.js:73-84</figcaption><pre style="font-size:24px">const reduceStock = db.prepare(`
+    UPDATE products SET stock = stock - ?
+    WHERE id = ? AND stock &gt;= ?
+`);
+
+for (const item of detail.items) {
+    const stockResult = reduceStock.run(item.quantity, item.productId, item.quantity);
+    if (stockResult.changes !== 1) {
+        throw Object.assign(new Error(`Stock insuficiente para ${item.title}`), { statusCode: 409 });
+    }
+    insertItem.run(result.lastInsertRowid, item.productId, item.quantity, item.unitPrice);
+}</pre></figure><ul><li class="p0"><strong>stock &gt;= ?</strong><span>Comprueba y descuenta juntos</span></li><li class="p1"><strong>throw 409</strong><span>La transacción revierte</span></li><li class="p2"><strong>Precio desde la base</strong><span>El carrito no guarda precios</span></li></ul></div></section>
+<section id="sesion" style="left:6240px;top:2480px"><header><p class="chapter">Sesión</p><h1>La sesión viaja en la cookie</h1><p class="concept">cookie-session no guarda nada en el servidor.</p></header><div class="body split"><figure class="code"><figcaption>app.js:35-42</figcaption><pre style="font-size:27px">app.use(cookieSession({
+    name: 'pediloo.session',
+    keys: [process.env.SESSION_SECRET || 'web-1-cart-session'],
+    httpOnly: true,
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction,
+    maxAge: 7 * 24 * 60 * 60 * 1000
+}));</pre></figure><ul><li class="p0"><strong>userId y carrito</strong><span>Van dentro de la cookie</span></li><li class="p1"><strong>Firmada</strong><span>No se puede alterar</span></li><li class="p2"><strong>httpOnly</strong><span>JavaScript no la lee</span></li></ul></div></section>
+<section id="infra" style="left:8320px;top:2480px"><header><p class="chapter">Infraestructura</p><h1>SQLite en serverless</h1><p class="concept">Cada instancia puede tener su propia base.</p></header><div class="body split"><figure class="code"><figcaption>db/database.js:7-12</figcaption><pre style="font-size:34px">const dbPath = process.env.DATABASE_PATH
+    ? path.resolve(process.env.DATABASE_PATH)
+    : process.env.VERCEL
+        ? path.join('/tmp', 'pediloo-database.db')
+        : path.join(__dirname, 'database.db');
+const db = new Database(dbPath);</pre></figure><ul><li class="p0"><strong>Local</strong><span>Un archivo compartido</span></li><li class="p1"><strong>Vercel</strong><span>/tmp por instancia y efímero</span></li><li class="p2"><strong>Salida</strong><span>Base externa compartida</span></li></ul></div></section>
+<section id="limites" style="left:8320px;top:3720px"><header><p class="chapter">Seguridad</p><h1>Resuelto y pendiente</h1><p class="concept">Hay autenticación; falta autorización.</p></header><div class="body cards"><ul><li class="p0"><strong>Contraseñas</strong><span>Sal, scrypt y timingSafeEqual</span></li><li class="p1"><strong>Sin permisos</strong><span>/api/users responde sin login</span></li><li class="p2"><strong>Imágenes grandes</strong><span>Error 413</span></li><li class="p3"><strong>Carrito</strong><span>delta permite superar el stock</span></li></ul></div></section>
+<section id="demo" style="left:6240px;top:3720px"><header><p class="chapter">Demo</p><h1>Una operación, todo el sistema</h1><p class="concept">Crear, comprar y releer.</p></header><div class="body flow"><ul><li class="p0"><strong>Crear</strong><span>producto con stock 2</span></li><li class="p1"><strong>Agregar</strong><span>dos unidades</span></li><li class="p2"><strong>Exceder</strong><span>una tercera: 409</span></li><li class="p3"><strong>Comprar</strong><span>POST /orders</span></li><li class="p4"><strong>Releer</strong><span>stock 0</span></li></ul></div></section>
+<section id="cierre" style="left:4160px;top:3720px"><header><p class="chapter">Cierre</p><h1>Conclusiones</h1><p class="concept">React representa. Express valida. SQLite persiste.</p></header><div class="body cards"><ul><li class="p0"><strong>Aprendido</strong><span>La teoría T1 a T7 aplicada en un sistema</span></li><li class="p1"><strong>Próximo paso</strong><span>Autorización y base compartida</span></li></ul></div></section>
+</div></div>
+<script>
+const tl = gsap.timeline({ paused: true })
+tl.set('#world', { x: 0, y: 0, scale: 1 }, 0)
+tl.fromTo('#inicio .cover',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},0.000)
+tl.to('#world',{"x":57.60000000000002,"y":117,"scale":0.17625,"duration":1.4,"ease":"power2.inOut"},0.800)
+tl.to('#world',{"x":-2080,"y":0,"scale":1,"duration":1.4,"ease":"power2.inOut"},2.400)
+tl.fromTo('#problema .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},4.000)
+tl.fromTo('#problema .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},4.800)
+tl.fromTo('#problema .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},5.600)
+tl.to('#world',{"x":-4160,"y":0,"scale":1,"duration":1.4,"ease":"power2.inOut"},6.400)
+tl.fromTo('#arquitectura .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},8.000)
+tl.fromTo('#arquitectura .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},8.800)
+tl.fromTo('#arquitectura .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},9.600)
+tl.fromTo('#arquitectura .p3',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},10.400)
+tl.fromTo('#arquitectura .p4',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},11.200)
+tl.to('#world',{"x":-6240,"y":0,"scale":1,"duration":1.4,"ease":"power2.inOut"},12.000)
+tl.fromTo('#t1 .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},13.400)
+tl.fromTo('#t1 .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},14.200)
+tl.fromTo('#t1 .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},15.000)
+tl.fromTo('#t1 .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},15.800)
+tl.to('#world',{"x":-8320,"y":0,"scale":1,"duration":1.4,"ease":"power2.inOut"},16.600)
+tl.fromTo('#t2 .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},18.000)
+tl.fromTo('#t2 .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},18.800)
+tl.fromTo('#t2 .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},19.600)
+tl.fromTo('#t2 .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},20.400)
+tl.to('#world',{"x":-8320,"y":-1240,"scale":1,"duration":1.4,"ease":"power2.inOut"},21.200)
+tl.fromTo('#t3 .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},22.600)
+tl.fromTo('#t3 .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},23.400)
+tl.fromTo('#t3 .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},24.200)
+tl.fromTo('#t3 .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},25.000)
+tl.to('#world',{"x":-6240,"y":-1240,"scale":1,"duration":1.4,"ease":"power2.inOut"},25.800)
+tl.fromTo('#t4 .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},27.200)
+tl.fromTo('#t4 .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},28.000)
+tl.fromTo('#t4 .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},28.800)
+tl.fromTo('#t4 .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},29.600)
+tl.to('#world',{"x":-4160,"y":-1240,"scale":1,"duration":1.4,"ease":"power2.inOut"},30.400)
+tl.fromTo('#t5a .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},31.800)
+tl.fromTo('#t5a .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},32.600)
+tl.fromTo('#t5a .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},33.400)
+tl.fromTo('#t5a .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},34.200)
+tl.to('#world',{"x":-2080,"y":-1240,"scale":1,"duration":1.4,"ease":"power2.inOut"},35.000)
+tl.fromTo('#t5b .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},36.400)
+tl.fromTo('#t5b .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},37.200)
+tl.fromTo('#t5b .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},38.000)
+tl.fromTo('#t5b .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},38.800)
+tl.to('#world',{"x":0,"y":-1240,"scale":1,"duration":1.4,"ease":"power2.inOut"},39.600)
+tl.fromTo('#t7 .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},41.000)
+tl.fromTo('#t7 .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},41.800)
+tl.fromTo('#t7 .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},42.600)
+tl.fromTo('#t7 .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},43.400)
+tl.to('#world',{"x":0,"y":-2480,"scale":1,"duration":1.4,"ease":"power2.inOut"},44.200)
+tl.fromTo('#t6 .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},45.600)
+tl.fromTo('#t6 .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},46.400)
+tl.fromTo('#t6 .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},47.200)
+tl.fromTo('#t6 .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},48.000)
+tl.to('#world',{"x":-2080,"y":-2480,"scale":1,"duration":1.4,"ease":"power2.inOut"},48.800)
+tl.fromTo('#rest .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},50.200)
+tl.fromTo('#rest .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},51.000)
+tl.fromTo('#rest .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},51.800)
+tl.fromTo('#rest .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},52.600)
+tl.to('#world',{"x":-4160,"y":-2480,"scale":1,"duration":1.4,"ease":"power2.inOut"},53.400)
+tl.fromTo('#compra .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},54.800)
+tl.fromTo('#compra .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},55.600)
+tl.fromTo('#compra .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},56.400)
+tl.fromTo('#compra .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},57.200)
+tl.to('#world',{"x":-6240,"y":-2480,"scale":1,"duration":1.4,"ease":"power2.inOut"},58.000)
+tl.fromTo('#sesion .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},59.400)
+tl.fromTo('#sesion .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},60.200)
+tl.fromTo('#sesion .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},61.000)
+tl.fromTo('#sesion .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},61.800)
+tl.to('#world',{"x":-8320,"y":-2480,"scale":1,"duration":1.4,"ease":"power2.inOut"},62.600)
+tl.fromTo('#infra .code',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},64.000)
+tl.fromTo('#infra .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},64.800)
+tl.fromTo('#infra .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},65.600)
+tl.fromTo('#infra .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},66.400)
+tl.to('#world',{"x":-8320,"y":-3720,"scale":1,"duration":1.4,"ease":"power2.inOut"},67.200)
+tl.fromTo('#limites .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},68.800)
+tl.fromTo('#limites .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},69.600)
+tl.fromTo('#limites .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},70.400)
+tl.fromTo('#limites .p3',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},71.200)
+tl.to('#world',{"x":-6240,"y":-3720,"scale":1,"duration":1.4,"ease":"power2.inOut"},72.000)
+tl.fromTo('#demo .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},73.600)
+tl.fromTo('#demo .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},74.400)
+tl.fromTo('#demo .p2',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},75.200)
+tl.fromTo('#demo .p3',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},76.000)
+tl.fromTo('#demo .p4',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},76.800)
+tl.to('#world',{"x":-4160,"y":-3720,"scale":1,"duration":1.4,"ease":"power2.inOut"},77.600)
+tl.fromTo('#cierre .p0',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},79.200)
+tl.fromTo('#cierre .p1',{opacity:0,y:28},{opacity:1,y:0,duration:0.6,ease:'power2.out'},80.000)
+tl.to('#world',{"x":57.60000000000002,"y":117,"scale":0.17625,"duration":1.4,"ease":"power2.inOut"},80.800)
+tl.set({}, {}, 82.7)
+window.__timelines = window.__timelines || {}
+window.__timelines.root = tl
+</script></body></html>

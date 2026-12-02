@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "historyId": "4741e80c-a5d9-4c44-bf24-25ca3efe0512",
+  "currentRevision": "4dabc859-6911-4add-a532-981a01c55619",
+  "pendingChanges": false,
+  "files": {
+    "assets/grotesk.woff2": {
+      "hash": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "content": "C:\\Users\\nicot\\.cache\\hyperframes\\history\\4741e80c-a5d9-4c44-bf24-25ca3efe0512\\blobs\\06\\0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+    },
+    "assets/gsap.min.js": {
+      "hash": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "content": "C:\\Users\\nicot\\.cache\\hyperframes\\history\\4741e80c-a5d9-4c44-bf24-25ca3efe0512\\blobs\\92\\92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+    },
+    "assets/logo.png": {
+      "hash": "d87ec2c5769c7625df8d4b89c37aa6fc044b539ec4cfbd7dd3cf000d7a883aae",
+      "content": "C:\\Users\\nicot\\.cache\\hyperframes\\history\\4741e80c-a5d9-4c44-bf24-25ca3efe0512\\blobs\\d8\\d87ec2c5769c7625df8d4b89c37aa6fc044b539ec4cfbd7dd3cf000d7a883aae"
+    },
+    "assets/mono.woff2": {
+      "hash": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+      "content": "C:\\Users\\nicot\\.cache\\hyperframes\\history\\4741e80c-a5d9-4c44-bf24-25ca3efe0512\\blobs\\18\\18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e"
+    },
+    "index.html": {
+      "hash": "325fcc5da0e9cb7acc5fe3652ef41a4d823637e08a42ab9d2ee600d947d1f76c",
+      "content": "C:\\Users\\nicot\\.cache\\hyperframes\\history\\4741e80c-a5d9-4c44-bf24-25ca3efe0512\\blobs\\32\\325fcc5da0e9cb7acc5fe3652ef41a4d823637e08a42ab9d2ee600d947d1f76c"
+    }
+  },
+  "revisions": {
+    "4dabc859-6911-4add-a532-981a01c55619": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796080180036,
+      "endedAt": 1796080180038,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\nicot\\.cache\\hyperframes\\history\\4741e80c-a5d9-4c44-bf24-25ca3efe0512\\blobs\\a7\\a7c6758d27771c7d0be33372d7852773f50bba5541d7e6a16d471358f6853116",
+          "after": "C:\\Users\\nicot\\.cache\\hyperframes\\history\\4741e80c-a5d9-4c44-bf24-25ca3efe0512\\blobs\\32\\325fcc5da0e9cb7acc5fe3652ef41a4d823637e08a42ab9d2ee600d947d1f76c"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "7472d19a-8595-40f4-9e4b-fa65284f7a56"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "7472d19a-8595-40f4-9e4b-fa65284f7a56",
+        "scope": "project",
+        "report": "F:\\Escritorio\\FinalPresentacionWeb1\\presentacion-video\\video\\.hyperframes\\artifacts\\checks\\7472d19a-8595-40f4-9e4b-fa65284f7a56.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796080018800,
+        "contentHash": "b256b4c7f6e6965db145494fec4eb30fc55139abe3f58175a57b5c2ae507fc09",
+        "revision": null,
+        "inputFingerprint": "9aee9123bb79bbf31990731922cac6c8ff8aa327405a9114ac57c57ffdb86cb0",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "1340df0d-064c-4a42-ae9c-c4cb097994da",
+      "completedAt": 1796080312700,
+      "output": "F:\\Escritorio\\FinalPresentacionWeb1\\presentacion-video\\pediloo.mp4",
+      "status": "completed",
+      "revision": "4dabc859-6911-4add-a532-981a01c55619"
+    },
+    "retainedRevisions": [
+      "4dabc859-6911-4add-a532-981a01c55619"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}
