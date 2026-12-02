@@ -140,7 +140,7 @@ evento o useEffect
 
 **Qué explicar al señalar el código:**
 
-- `API_BASE_URL` vale por defecto `http://localhost:3000/api`.
+- `API_BASE_URL` vale `http://localhost:3000/api` en desarrollo (o `VITE_API_URL`) y `/api` en producción.
 - El endpoint `'/products'` completa la URI `/api/products`.
 - Si hay un body string, se agrega `Content-Type: application/json`.
 - `credentials: 'include'` permite que el navegador envíe la cookie de sesión.
@@ -245,11 +245,11 @@ Los `?` separan los valores de la estructura SQL. La respuesta final es `201 Cre
 - `400` significa dato inválido.
 - `404` significa recurso ausente.
 - `409` significa conflicto con el estado actual, por ejemplo stock insuficiente.
-- Pediloo usa estilo REST, pero no es completamente stateless porque sesión y carrito viven en el servidor.
+- La sesión (`userId` y carrito) no vive en el servidor: viaja completa en una cookie firmada, no cifrada.
 
 **Pregunta probable:** ¿Por qué no se dice simplemente “es REST”?
 
-**Respuesta:** porque usa recursos y verbos REST, pero `cookie-session` conserva el identificador y el carrito entre requests. La descripción precisa es “API HTTP de estilo REST con sesión basada en cookie”.
+**Respuesta:** porque usa recursos y verbos REST, y `cookie-session` guarda `userId` y carrito dentro de la cookie que viaja en cada request. La descripción precisa es “API HTTP de estilo REST con sesión basada en cookie”.
 
 ### 7. La regla de negocio está en la compra
 
@@ -534,7 +534,7 @@ Porque corre en otro proceso y en otro contexto de seguridad. React consume una 
 
 ### ¿Dónde se agrega `/api`?
 
-En `API_BASE_URL`, cuyo valor por defecto es `http://localhost:3000/api`. `apiFetch('/products')` completa la URL sin repetir el prefijo.
+En `API_BASE_URL`: `http://localhost:3000/api` en desarrollo y `/api` en producción. `apiFetch('/products')` completa la URL sin repetir el prefijo.
 
 ### ¿Qué hace `credentials: 'include'`?
 
@@ -558,7 +558,7 @@ Porque comprueba y descuenta en la misma instrucción SQL. Si no afecta exactame
 
 ### ¿La API es stateless?
 
-No completamente. Tiene recursos y verbos REST, pero sesión y carrito conservan estado en el servidor.
+El servidor no guarda sesiones: `userId` y carrito viajan en una cookie firmada en cada request. Los datos del negocio sí persisten en SQLite.
 
 ### ¿La contraseña vuelve en el JSON?
 

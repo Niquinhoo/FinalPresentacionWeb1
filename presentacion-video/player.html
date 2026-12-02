@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pediloo | Presentación</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box }
+  body { background: #0b0f0d; color: #eef5f0; font: 16px system-ui, sans-serif; overflow: hidden }
+  video { width: 100vw; height: 100vh; object-fit: contain }
+  .box { position: fixed; background: #121915ee; border: 1px solid #2c3d33; border-radius: 12px; padding: 14px 18px }
+  [hidden] { display: none }
+  #menu { top: 16px; left: 16px; max-height: calc(100vh - 32px); overflow: auto }
+  #menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 7px 10px; border-radius: 6px; cursor: pointer }
+  #menu button:hover, #menu button:focus-visible, #menu [aria-current] { background: #1f3a2b }
+  #notes { left: 16px; right: 16px; bottom: 16px }
+  #hint { right: 16px; top: 16px; opacity: .85; transition: opacity .6s }
+</style>
+</head>
+<body>
+<video id="video" src="pediloo.mp4" preload="auto" muted playsinline></video>
+<nav id="menu" class="box" aria-label="Temas" hidden></nav>
+<p id="notes" class="box" hidden></p>
+<p id="hint" class="box">→ avanzar · ← volver · M temas · N notas · F pantalla completa</p>
+<script src="cues.js"></script>
+<script>
+const video = document.getElementById('video')
+const menu = document.getElementById('menu')
+const notes = document.getElementById('notes')
+const cues = window.CUES
+let index = -1          // parada a la que se va o en la que se está
+let moving = false
+
+function show() {
+  const cue = cues[Math.max(index, 0)]
+  notes.textContent = `${Math.max(index, 0) + 1}/${cues.length} · ${cue.chapter} · ${cue.title}: ${cue.note}`
+  for (const b of menu.children) b.toggleAttribute('aria-current', b.dataset.chapter === cue.chapter)
+}
+
+function jump(i) {
+  index = Math.max(0, Math.min(i, cues.length - 1))
+  moving = false
+  video.pause()
+  video.currentTime = cues[index].t
+  show()
+}
+
+function arrive() {
+  if (moving && video.currentTime >= cues[index].t) jump(index)
+}
+
+function watch() {
+  arrive()
+  if (moving) requestAnimationFrame(watch)
+}
+// Respaldo: si la ventana no se está pintando, requestAnimationFrame casi no corre.
+setInterval(arrive, 50)
+
+// Qué pasa si se aprieta "avanzar" mientras la cámara todavía se mueve.
+function onNextWhilePlaying() {
+  // TODO(human): hoy se ignora la tecla; decidir el comportamiento.
+}
+
+function next() {
+  if (moving) return onNextWhilePlaying()
+  if (index >= cues.length - 1) return
+  index += 1
+  moving = true
+  show()
+  video.play().then(watch, () => jump(index))
+}
+
+for (const [i, cue] of cues.entries()) {
+  if (cues[i - 1]?.chapter === cue.chapter) continue
+  const b = document.createElement('button')
+  b.textContent = cue.chapter
+  b.dataset.chapter = cue.chapter
+  b.onclick = () => { jump(i); menu.hidden = true; b.blur() }
+  menu.append(b)
+}
+
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return
+  const key = e.key.toLowerCase()
+  if (['arrowright', 'pagedown', ' '].includes(key)) { e.preventDefault(); next() }
+  else if (['arrowleft', 'pageup'].includes(key)) { e.preventDefault(); jump(index - 1) }
+  else if (key === 'home') jump(0)
+  else if (key === 'end') jump(cues.length - 1)
+  else if (key === 'm') menu.hidden = !menu.hidden
+  else if (key === 'n') notes.hidden = !notes.hidden
+  else if (key === 'escape') menu.hidden = true
+  else if (key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+})
+video.addEventListener('click', next)
+video.addEventListener('error', () => { notes.hidden = false; notes.textContent = 'Falta pediloo.mp4: generalo con los comandos del README.' })
+setTimeout(() => { document.getElementById('hint').style.opacity = 0 }, 5000)
+show()
+</script>
+</body>
+</html>
