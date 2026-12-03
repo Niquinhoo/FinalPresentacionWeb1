@@ -26,9 +26,9 @@ const hop = (from: string, to: string, say: string, tone?: Tone): Hop => ({ from
 // portada y cierre comparten la fila React → Express → SQLite
 const threeBoxes: Scene = {
   nodes: [
-    node('react', 'React', 'browser', -5, 0, 1, 'representa'),
+    node('react', 'React', 'browser', -5.5, 0, 1, 'representa'),
     node('express', 'Express', 'cluster', 0, 0, -1, 'valida'),
-    node('db', 'SQLite', 'db', 5, 0, 1, 'persiste', 'yellow'),
+    node('db', 'SQLite', 'db', 5.5, 0, 1, 'persiste', 'yellow'),
   ],
   routes: [{
     id: 'main', label: 'Recorrido',
@@ -61,8 +61,8 @@ export const slides: Slide[] = [
     ],
     scene: {
       nodes: [
-        node('web', 'Navegador', 'browser', -5, 0, 0, 'cliente'),
-        node('api', 'Servidor', 'cluster', 5, 0, 0, 'Node · Express'),
+        node('web', 'Navegador', 'browser', -6.5, 0, 0, 'cliente'),
+        node('api', 'Servidor', 'cluster', 6.5, 0, 0, 'Node · Express'),
       ],
       routes: [
         {
@@ -199,13 +199,13 @@ HTTP/1.1 201 Created               ← código de estado`,
     ],
     scene: {
       nodes: [
-        node('react', 'React', 'browser', -9, 0, -4, 'clic · estado'),
-        node('fetch', 'apiFetch', 'box', -3, 0, -4, 'arma el fetch'),
-        node('mw', 'Middleware', 'box', 3, 0, -4, 'JSON · sesión · CORS'),
-        node('router', 'Router', 'box', 9, 0, -4, 'elige controller'),
-        node('ctrl', 'Controller', 'box', 9, 0, 4, 'valida'),
-        node('svc', 'Service', 'cluster', 3, 0, 4, 'reglas + INSERT'),
-        node('db', 'SQLite', 'db', -3, 0, 4, 'disco', 'yellow'),
+        node('react', 'React', 'browser', -9, 0, -5, 'clic · estado'),
+        node('fetch', 'apiFetch', 'box', -3, 0, -5, 'arma el fetch'),
+        node('mw', 'Middleware', 'box', 3, 0, -5, 'JSON · sesión · CORS'),
+        node('router', 'Router', 'box', 9, 0, -5, 'elige controller'),
+        node('ctrl', 'Controller', 'box', 9, 0, 5, 'valida'),
+        node('svc', 'Service', 'cluster', 3, 0, 5, 'reglas + INSERT'),
+        node('db', 'SQLite', 'db', -3, 0, 5, 'disco', 'yellow'),
       ],
       routes: [
         {
@@ -254,13 +254,13 @@ HTTP/1.1 201 Created               ← código de estado`,
     ],
     scene: {
       nodes: [
-        node('web', 'React', 'browser', -9, 0, -1, 'vista'),
-        node('mono', 'Monolito', 'box', 4, 0, -9, 'rutas · validación · SQL · respuestas', 'coral'),
-        node('router', 'Router', 'box', -3, 0, -1, 'elige el controller'),
-        node('ctrl', 'Controller', 'box', 3, 0, -1, 'lee · valida · status'),
-        node('ejs', 'Tienda EJS', 'box', -3, 0, 5, 'controller anterior'),
-        node('svc', 'Service', 'cluster', 3, 0, 5, 'reglas + SQL'),
-        node('db', 'SQLite', 'db', 9, 0, 5, 'guarda', 'yellow'),
+        node('web', 'React', 'browser', -9, 0, -0.5, 'vista'),
+        node('mono', 'Monolito', 'box', -1, 0, -6.5, 'rutas · SQL · respuestas', 'coral'),
+        node('router', 'Router', 'box', -3, 0, -0.5, 'elige controller'),
+        node('ctrl', 'Controller', 'box', 3, 0, -0.5, 'lee · valida · status'),
+        node('ejs', 'Tienda EJS', 'box', -3, 0, 5.5, 'controller anterior'),
+        node('svc', 'Service', 'cluster', 3, 0, 5.5, 'reglas + SQL'),
+        node('db', 'SQLite', 'db', 9, 0, 5.5, 'guarda', 'yellow'),
       ],
       routes: [
         {
@@ -415,8 +415,8 @@ app.use('/api', cors({ origin: ..., credentials: true }), apiRouter);
     ],
     scene: {
       nodes: [
-        node('web', 'Cliente', 'browser', -5, 0, 0),
-        node('api', 'API', 'cluster', 5, 0, 0, '/api/products'),
+        node('web', 'Cliente', 'browser', -6.5, 0, 0),
+        node('api', 'API', 'cluster', 6.5, 0, 0, '/api/products'),
       ],
       routes: [
         {
@@ -519,11 +519,11 @@ WHERE id = ? AND stock >= ?
     ],
     scene: {
       nodes: [
-        node('web', 'Navegador', 'browser', -6, 0, -4, 'cookie firmada'),
-        node('evil', 'Otro origen', 'browser', -6, 0, 2, 'no permitido', 'coral'),
-        node('curl', 'curl', 'box', -6, 0, 8, 'ignora CORS', 'coral'),
-        node('api', 'Express', 'cluster', 1, 0, 1, 'cookie-session · cors'),
-        node('db', 'SQLite', 'db', 7, 0, 1, 'usuarios · precio · stock', 'yellow'),
+        node('web', 'Navegador', 'browser', -6.5, 0, -5.5, 'cookie firmada'),
+        node('evil', 'Otro origen', 'browser', -6.5, 0, 0, 'no permitido', 'coral'),
+        node('curl', 'curl', 'box', -6.5, 0, 5.5, 'ignora CORS', 'coral'),
+        node('api', 'Express', 'cluster', 0.5, 0, 0, 'cookie-session · cors'),
+        node('db', 'SQLite', 'db', 7, 0, 0, 'usuarios · precio · stock', 'yellow'),
       ],
       routes: [
         {
@@ -573,11 +573,11 @@ app.use('/api', cors({
     ],
     scene: {
       nodes: [
-        node('web', 'Cualquiera', 'browser', -8, 0, 0, 'conoce la URL'),
-        node('ia', 'Instancia A', 'cluster', -1, 0, -4, 'Vercel'),
-        node('ib', 'Instancia B', 'cluster', -1, 0, 4, 'Vercel'),
-        node('ta', '/tmp A', 'db', 6, 0, -4, 'SQLite efímero', 'coral'),
-        node('tb', '/tmp B', 'db', 6, 0, 4, 'SQLite efímero', 'coral'),
+        node('web', 'Cualquiera', 'browser', -8.5, 0, 0, 'conoce la URL'),
+        node('ia', 'Instancia A', 'cluster', -1, 0, -4.5, 'Vercel'),
+        node('ib', 'Instancia B', 'cluster', -1, 0, 4.5, 'Vercel'),
+        node('ta', '/tmp A', 'db', 6.5, 0, -4.5, 'SQLite efímero', 'coral'),
+        node('tb', '/tmp B', 'db', 6.5, 0, 4.5, 'SQLite efímero', 'coral'),
       ],
       routes: [
         {
