@@ -18,7 +18,7 @@ function SlideContent({ slide, cover, flipped }: { slide: Slide; cover: boolean;
         <div className="cover-copy">
           <BrandLogo />
           <h1>{slide.title}</h1>
-          <p>React 19 · Express 5 · SQLite</p>
+          <p>{slide.subtitle ?? 'React 19 · Express 5 · SQLite'}</p>
         </div>
         <Scene3D scene={slide.scene} ambient />
       </div>
@@ -95,7 +95,7 @@ function App() {
             transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             aria-label={`Diapositiva ${currentIndex + 1}: ${currentSlide.label}`}
           >
-            <SlideContent slide={currentSlide} cover={currentIndex === 0} flipped={currentIndex % 2 === 0} />
+            <SlideContent slide={currentSlide} cover={currentIndex === 0 || currentIndex === slides.length - 1} flipped={currentIndex % 2 === 0} />
           </motion.section>
         </AnimatePresence>
         <footer className="deck-footer">
