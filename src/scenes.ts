@@ -1,3 +1,5 @@
+import { pickInstance } from './routing.ts'
+
 export type NodeKind = 'browser' | 'cluster' | 'db' | 'box'
 export type Tone = 'mint' | 'yellow' | 'coral'
 export type SceneNode = { id: string; label: string; sub?: string; kind: NodeKind; tone?: Tone; pos: [number, number, number] }
@@ -20,6 +22,20 @@ const node = (id: string, label: string, kind: NodeKind, x: number, y: number, z
   ({ id, label, kind, pos: [x, y, z], sub, tone })
 const pt = (title: string, text: string): Point => ({ title, text })
 const hop = (from: string, to: string, say: string, tone?: Tone): Hop => ({ from, to, say, tone })
+
+const INSTANCES = ['A', 'B', 'C']
+
+function serverlessGet(attempt: number): Hop[] {
+  const i = pickInstance(attempt, INSTANCES.length)
+  const found = i === 0
+  const name = INSTANCES[i]
+  return [
+    hop('web', 'edge', `GET #${attempt + 1} llega a Vercel`),
+    hop('edge', `i${i}`, `Atiende la instancia ${name}`, found ? 'mint' : 'coral'),
+    hop(`i${i}`, `t${i}`, `Lee su propio /tmp`, found ? 'mint' : 'coral'),
+    hop(`t${i}`, 'web', found ? 'El producto aparece' : 'El producto no está', found ? 'mint' : 'coral'),
+  ]
+}
 
 export const slides: Slide[] = [
   {
@@ -45,59 +61,6 @@ export const slides: Slide[] = [
         ],
       }],
     },
-  },
-  {
-    id: 'recorrido',
-    points: [
-      pt('1 · Evento', 'El usuario hace clic; el componente llama a apiFetch.'),
-      pt('2 · apiFetch + HTTP', 'Método, URL /api/..., body JSON y la cookie de sesión viajan por la red.'),
-      pt('3 · Middleware', 'Lee el JSON, carga la sesión y aplica CORS antes de la lógica.'),
-      pt('4 · Router → Controller', 'El router elige; el controller lee params y body, y valida.'),
-      pt('5 · Service → SQLite', 'Reglas de negocio y SQL; varios cambios van en una transacción.'),
-      pt('6 · Respuesta', 'JSON + status; React actualiza su estado y vuelve a renderizar.'),
-    ],
-    label: 'Recorrido',
-    title: 'Una request baja capa por capa.',
-    scene: {
-      nodes: [
-        node('web', 'React', 'browser', -7, 0, -6, 'evento · apiFetch'), node('mw', 'Middleware', 'box', 0, 0, -6, 'json · session · cors'),
-        node('router', 'Router', 'box', 7, 0, -6, 'método + URI', 'yellow'),
-        node('ctrl', 'Controller', 'box', 7, 0, 6, 'interpreta HTTP', 'yellow'), node('svc', 'Service', 'cluster', 0, 0, 6, 'reglas + SQL', 'yellow'),
-        node('db', 'SQLite', 'db', -7, 0, 6, 'persiste', 'yellow'),
-      ],
-      routes: [
-        {
-          id: 'ok', label: 'Crear producto',
-          hops: [
-            hop('web', 'mw', 'Clic en Guardar → POST /api/products + JSON + cookie'),
-            hop('mw', 'router', 'express.json → req.body · next()'), hop('router', 'ctrl', 'POST /products → create', 'yellow'),
-            hop('ctrl', 'svc', 'Body válido', 'yellow'), hop('svc', 'db', 'INSERT con ?', 'yellow'),
-            hop('db', 'svc', 'lastInsertRowid', 'yellow'), hop('svc', 'ctrl', 'Producto final', 'yellow'),
-            hop('ctrl', 'web', '201 Created → setState → render'),
-          ],
-        },
-        {
-          id: 'json', label: 'JSON roto',
-          hops: [hop('web', 'mw', 'Body mal formado'), hop('mw', 'web', "400 { error: 'JSON inválido' }", 'coral')],
-        },
-        {
-          id: 'shape', label: 'Precio negativo',
-          hops: [
-            hop('web', 'mw', 'POST con price: -5'), hop('mw', 'router', 'next()'), hop('router', 'ctrl', 'create', 'yellow'),
-            hop('ctrl', 'web', '400: el controller corta, no llega al service', 'coral'),
-          ],
-        },
-        {
-          id: 'rule', label: 'Sin stock',
-          hops: [
-            hop('web', 'mw', 'POST /api/orders'), hop('mw', 'router', 'next()'), hop('router', 'ctrl', 'create', 'yellow'),
-            hop('ctrl', 'svc', 'Confirmar compra', 'yellow'), hop('svc', 'db', 'UPDATE … WHERE stock >= ?', 'yellow'),
-            hop('db', 'svc', '0 filas cambiadas', 'coral'), hop('svc', 'web', '409 Conflict → rollback', 'coral'),
-          ],
-        },
-      ],
-    },
-    source: 'Router selecciona · Controller interpreta HTTP · Service aplica la lógica · SQLite conserva',
   },
   {
     id: 'http',
@@ -476,67 +439,203 @@ app.use('/api', cors({
     },
   },
   {
-    id: 'limites',
+    id: 'recorrido',
     points: [
-      pt('Falta autorización', 'Autentica quién sos, no qué podés hacer: GET /api/users da 200 sin sesión.'),
-      pt('Cookie firmada', 'No cifrada: por eso no guarda precios ni contraseñas.'),
-      pt('PUT del carrito', 'Aplica un delta: no es idempotente.'),
-      pt('Categoría como texto', 'Sin FK: el service valida, renombra en transacción y bloquea borrar en uso.'),
-      pt('SQLite en archivo', 'Sirve para lo académico; en producción distribuida, base externa.'),
+      pt('1 · ProductView', 'Clic en Guardar: apiFetch arma POST /api/products con credentials.'),
+      pt('2 · app.js', 'express.json → req.body; cookieSession → req.session; cors en /api.'),
+      pt('3 · api.router.js', "router.post('/products') elige productsApiController.create."),
+      pt('4 · Controller', 'Valida price, stock y categoría; si falla, 400 sin tocar el service.'),
+      pt('5 · productsService', 'INSERT con ?, relee con lastInsertRowid y deriva status.'),
+      pt('6 · Vuelta', '201 + JSON → React actualiza el estado y re-renderiza.'),
     ],
-    label: 'Límites',
-    title: 'Autentica. Todavía no autoriza.',
+    label: 'Aplicado: código',
+    title: 'La teoría, en el código de Pediloo.',
+    code: {
+      file: 'api.ts · app.js · api.router.js · productsService.js',
+      code: `// reactfinal/src/utils/api.ts
+const response = await fetch(\`\${API_BASE_URL}\${endpoint}\`, { ...options, headers, credentials: 'include' });
+
+// Web-1/app.js
+app.use(express.json());
+app.use('/api', cors({ origin: ..., credentials: true }), apiRouter);
+
+// Web-1/routes/api.router.js
+router.post('/products', productsApiController.create);
+
+// Web-1/services/productsService.js
+db.prepare(\`INSERT INTO products (...) VALUES (?, ?, ?, ?, ?, ?, ?)\`).run(...);`,
+    },
     scene: {
       nodes: [
-        node('web', 'Cualquier cliente', 'browser', -6, 0, 0, 'curl / navegador'),
-        node('auth', 'Login', 'box', 0, 0, -3, 'scrypt + sal'),
-        node('crud', 'CRUD', 'cluster', 1, 0, 3, 'sin guards', 'coral'),
-        node('db', 'SQLite', 'db', 6.5, 0, 0, undefined, 'yellow'),
+        node('web', 'React', 'browser', -7, 0, -6, 'evento · apiFetch'), node('mw', 'Middleware', 'box', 0, 0, -6, 'json · session · cors'),
+        node('router', 'Router', 'box', 7, 0, -6, 'método + URI', 'yellow'),
+        node('ctrl', 'Controller', 'box', 7, 0, 6, 'interpreta HTTP', 'yellow'), node('svc', 'Service', 'cluster', 0, 0, 6, 'reglas + SQL', 'yellow'),
+        node('db', 'SQLite', 'db', -7, 0, 6, 'persiste', 'yellow'),
       ],
       routes: [
         {
-          id: 'login', label: 'Autenticación',
+          id: 'ok', label: 'Crear producto',
           hops: [
-            hop('web', 'auth', 'Credenciales'), hop('auth', 'db', 'Compara hash con timingSafeEqual'),
-            hop('db', 'auth', 'Respuesta pública sin password_hash'), hop('auth', 'web', 'Cookie firmada y httpOnly'),
+            hop('web', 'mw', 'Clic en Guardar → POST /api/products + JSON + cookie'),
+            hop('mw', 'router', 'express.json → req.body · next()'), hop('router', 'ctrl', 'POST /products → create', 'yellow'),
+            hop('ctrl', 'svc', 'Body válido', 'yellow'), hop('svc', 'db', 'INSERT con ?', 'yellow'),
+            hop('db', 'svc', 'lastInsertRowid', 'yellow'), hop('svc', 'ctrl', 'Producto final', 'yellow'),
+            hop('ctrl', 'web', '201 Created → setState → render'),
           ],
         },
         {
-          id: 'open', label: 'Sin autorización',
+          id: 'json', label: 'JSON roto',
+          hops: [hop('web', 'mw', 'Body mal formado'), hop('mw', 'web', "400 { error: 'JSON inválido' }", 'coral')],
+        },
+        {
+          id: 'shape', label: 'Precio negativo',
           hops: [
-            hop('web', 'crud', 'GET /api/users sin sesión', 'coral'), hop('crud', 'db', 'Nadie pregunta el rol', 'coral'),
-            hop('db', 'web', '200: conocer la URL alcanza', 'coral'),
+            hop('web', 'mw', 'POST con price: -5'), hop('mw', 'router', 'next()'), hop('router', 'ctrl', 'create', 'yellow'),
+            hop('ctrl', 'web', '400: el controller corta, no llega al service', 'coral'),
+          ],
+        },
+        {
+          id: 'rule', label: 'Sin stock',
+          hops: [
+            hop('web', 'mw', 'POST /api/orders'), hop('mw', 'router', 'next()'), hop('router', 'ctrl', 'create', 'yellow'),
+            hop('ctrl', 'svc', 'Confirmar compra', 'yellow'), hop('svc', 'db', 'UPDATE … WHERE stock >= ?', 'yellow'),
+            hop('db', 'svc', '0 filas cambiadas', 'coral'), hop('svc', 'web', '409 Conflict → rollback', 'coral'),
           ],
         },
       ],
     },
+    source: 'Router selecciona · Controller interpreta HTTP · Service aplica la lógica · SQLite conserva',
   },
   {
-    id: 'preguntas',
+    id: 'decisiones',
     points: [
-      pt('¿Validar si React ya valida?', 'Sí: cualquiera llama a la API sin React.'),
-      pt('¿Por qué transacción?', 'Orden, líneas y stock cambian juntos o no cambian.'),
-      pt('¿Cómo no sobrevender?', 'UPDATE … WHERE stock >= ? y changes === 1; si no, 409.'),
-      pt('¿Es stateless?', 'En lo esencial: la sesión viaja completa en la cookie.'),
-      pt('¿Orden de middleware?', 'Sin express.json no hay req.body; sin sesión, no hay req.session.'),
-      pt('¿Qué hace cada capa?', 'Router elige, controller interpreta, service aplica reglas, SQLite conserva.'),
+      pt('SQLite', 'Proyecto chico y académico: SQL real y transacciones con poca infraestructura.'),
+      pt('Controller ≠ Service', 'HTTP y negocio cambian por razones distintas; la API y la tienda EJS comparten services.'),
+      pt('status derivado', 'Es consecuencia del stock: una sola fuente de verdad.'),
+      pt('Carrito sin precios', 'El precio es dato sensible: se relee de SQLite al mostrar y al comprar.'),
+      pt('Stock al confirmar', 'El carrito es intención y puede abandonarse; el inventario baja en la compra.'),
+      pt('cookie-session', 'La sesión viaja firmada en la cookie: no hay almacén de sesiones en el servidor.'),
     ],
-    label: 'Preguntas',
-    title: 'Preguntas probables.',
+    label: 'Decisiones',
+    title: 'Por qué se decidió así.',
     scene: {
       nodes: [
-        node('web', 'React', 'browser', -6, 0, 0, 'representa'), node('api', 'Express', 'cluster', 0, 0, 0, 'valida', 'yellow'),
-        node('db', 'SQLite', 'db', 6, 0, 0, 'persiste', 'yellow'),
+        node('web', 'React', 'browser', -7, 0, 0, 'carrito'),
+        node('sess', 'Cookie', 'box', -1, 0, -4, '{ productId, quantity }'),
+        node('svc', 'Services', 'cluster', 1, 0, 3, 'cart · orders', 'yellow'),
+        node('db', 'SQLite', 'db', 7, 0, 0, 'precio · stock', 'yellow'),
       ],
       routes: [
-        { id: 'create', label: '1 · Crear', hops: [hop('web', 'api', 'Producto con stock 2'), hop('api', 'db', 'INSERT'), hop('db', 'web', 'POST 201')] },
-        { id: 'add', label: '2 · Agregar', hops: [hop('web', 'api', 'Dos unidades al carrito'), hop('api', 'web', 'Quedan en la sesión')] },
-        { id: 'exceed', label: '3 · Exceder', hops: [hop('web', 'api', 'Intentar una tercera'), hop('api', 'web', '409', 'coral')] },
-        { id: 'buy', label: '4 · Comprar', hops: [hop('web', 'api', 'Confirmar'), hop('api', 'db', 'Descuento en transacción'), hop('db', 'web', 'POST 201')] },
-        { id: 'check', label: '5 · Releer', hops: [hop('web', 'api', 'Consultar'), hop('api', 'db', 'Stock y status'), hop('db', 'web', 'Persistido')] },
+        {
+          id: 'add', label: 'Agregar',
+          hops: [
+            hop('web', 'svc', 'POST /api/cart/items'), hop('svc', 'sess', 'Guarda solo id y cantidad', 'yellow'),
+            hop('sess', 'web', 'El stock NO baja: es intención'),
+          ],
+        },
+        {
+          id: 'view', label: 'Ver carrito',
+          hops: [
+            hop('web', 'sess', 'GET /api/cart + cookie'), hop('sess', 'svc', 'id + cantidad'),
+            hop('svc', 'db', 'Relee precio y stock actuales', 'yellow'), hop('db', 'web', 'Subtotales calculados en el servidor'),
+          ],
+        },
+        {
+          id: 'status', label: 'status',
+          hops: [
+            hop('web', 'svc', 'GET /api/products'), hop('svc', 'db', 'SELECT stock (sin columna status)', 'yellow'),
+            hop('db', 'svc', 'stock = 0', 'yellow'), hop('svc', 'web', "Deriva 'Sin Stock': no puede contradecirse"),
+          ],
+        },
       ],
     },
-    source: 'Ante una contradicción entre guías, verificar contra el código: la sesión vive en la cookie, no en el servidor',
+    source: 'GUIA_ESTUDIO_API_PEDILOO.md §19 · GUIA_DEFENSA_PEDILOO.md §7',
+  },
+  {
+    id: 'sqlite',
+    points: [
+      pt('En local funciona', 'Un proceso abre db/database.db: el POST y el GET leen el mismo archivo.'),
+      pt('En Vercel va a /tmp', 'Con VERCEL definida, database.js usa /tmp: lo único escribible.'),
+      pt('Una copia por instancia', 'El POST cae en A y el GET en B: B no conoce el registro.'),
+      pt('Reinicio = seed', 'Instancia nueva: bootstrap recrea el esquema y vuelve el catálogo inicial.'),
+      pt('Factor de UI', 'apiFetch sin no-store y sin refetch tras un alta: la vista queda vieja.'),
+      pt('Otros', 'Categoría sin FK; borrar un producto con order_items no se traduce a 409.'),
+    ],
+    label: 'Problemas SQLite',
+    title: 'En local guarda. En Vercel, olvida.',
+    scene: {
+      nodes: [
+        node('web', 'Navegador', 'browser', -8, 0, 0), node('edge', 'Vercel', 'box', -4, 0, 0, 'ruteo simulado'),
+        ...INSTANCES.map((name, i) => node(`i${i}`, `Instancia ${name}`, 'cluster', 2.5, 0, (i - 1) * 6, undefined, 'yellow')),
+        ...INSTANCES.map((name, i) => node(`t${i}`, `/tmp ${name}`, 'db', 8.5, 0, (i - 1) * 6, 'efímero', 'coral')),
+      ],
+      routes: [
+        {
+          id: 'post', label: '1 · POST',
+          hops: [
+            hop('web', 'edge', 'Crear producto'), hop('edge', 'i0', 'Atiende la instancia A'),
+            hop('i0', 't0', 'Guarda en /tmp de A'), hop('t0', 'web', '201 Created'),
+          ],
+        },
+        { id: 'get', label: '2 · GET', hops: serverlessGet },
+        {
+          id: 'reset', label: '3 · Reinicio',
+          hops: [
+            hop('web', 'edge', 'Pedido tras un rato sin uso'), hop('edge', 'i0', 'Vercel levanta una instancia A nueva', 'coral'),
+            hop('i0', 't0', '/tmp vacío → schema + seed', 'coral'), hop('t0', 'web', 'Vuelven los datos originales', 'coral'),
+          ],
+        },
+      ],
+    },
+    code: {
+      file: 'Web-1/db/database.js:7-12',
+      code: `const dbPath = process.env.DATABASE_PATH
+    ? path.resolve(process.env.DATABASE_PATH)
+    : process.env.VERCEL
+        ? path.join('/tmp', 'pediloo-database.db')
+        : path.join(__dirname, 'database.db');`,
+    },
+    source: 'No es que SQLite sea lento: el filesystem serverless no es una base compartida entre instancias',
+  },
+  {
+    id: 'futuro',
+    points: [
+      pt('Base compartida', 'Turso/libSQL, Postgres, Neon o Supabase: una fuente de verdad para todas las instancias.'),
+      pt('Caché y refetch', 'Cache-Control: no-store en lecturas y releer la lista tras POST, PUT o DELETE.'),
+      pt('Autorización', 'Middleware que exija sesión y rol admin antes de los CRUD.'),
+      pt('Secretos', 'Secreto de sesión y credenciales demo fuera del código.'),
+      pt('Integridad', 'FK para categoría; borrar un producto vendido → 409 claro.'),
+      pt('Imágenes y escala', 'Subir a un almacenamiento y guardar la URL (hoy 413); paginar listas.'),
+    ],
+    label: 'Futuro',
+    title: 'Qué cambiaría para producción.',
+    scene: {
+      nodes: [
+        node('web', 'Navegador', 'browser', -8, 0, 0),
+        node('guard', 'requireAdmin', 'box', -3.5, 0, 0, 'middleware nuevo', 'coral'),
+        node('ia', 'Instancia A', 'cluster', 2, 0, -4, undefined, 'yellow'),
+        node('ib', 'Instancia B', 'cluster', 2, 0, 4, undefined, 'yellow'),
+        node('db', 'Base externa', 'db', 8, 0, 0, 'Postgres / libSQL', 'mint'),
+      ],
+      routes: [
+        {
+          id: 'shared', label: 'Base compartida',
+          hops: [
+            hop('web', 'guard', 'POST /api/products con sesión admin'), hop('guard', 'ia', 'Rol OK → next()'),
+            hop('ia', 'db', 'INSERT en la base externa', 'yellow'), hop('web', 'guard', 'GET /api/products'),
+            hop('guard', 'ib', 'Atiende otra instancia'), hop('ib', 'db', 'Lee la misma base', 'yellow'),
+            hop('db', 'web', 'El producto aparece siempre'),
+          ],
+        },
+        {
+          id: 'auth', label: 'Autorización',
+          hops: [
+            hop('web', 'guard', 'DELETE /api/products/7 sin sesión', 'coral'),
+            hop('guard', 'web', '401 / 403: corta antes del controller', 'coral'),
+          ],
+        },
+      ],
+    },
+    source: 'GUIA_DEFENSA_PEDILOO.md §8-9 · GUIA_ESTUDIO_API_PEDILOO.md §17 · GUIA_TEORIA_A_CODIGO.md (413)',
   },
 ]
-
